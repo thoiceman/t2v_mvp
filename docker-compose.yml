@@ -1,0 +1,60 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    # 生产环境移除 --reload，并在启动前初始化数据库
+    command: sh -c "python init_db.py && uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 4"
+    ports:
+      - "8000:8000"
+    environment:
+      - ENVIRONMENT=production
+      - DATABASE_URL=postgresql+asyncpg://t2v_mvp:secret@db:5432/t2v_mvp_db
+      - REDIS_URL=redis://redis:6379/0
+      # - CORS_ORIGINS=["http://yourdomain.com"] # 如果跨域部署，请配置实际域名
+    depends_on:
+      - db
+      - redis
+    restart: always
+
+  worker:
+    build: .
+    command: celery -A app.worker worker --loglevel=info
+    environment:
+      - ENVIRONMENT=production
+      - DATABASE_URL=postgresql+asyncpg://t2v_mvp:secret@db:5432/t2v_mvp_db
+      - REDIS_URL=redis://redis:6379/0
+    depends_on:
+      - db
+      - redis
+      - web
+    restart: always
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "81:80"
+    depends_on:
+      - web
+    restart: always
+
+  db:
+    image: postgres:15-alpine
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_USER=t2v_mvp
+      - POSTGRES_PASSWORD=secret
+      - POSTGRES_DB=t2v_mvp_db
+    ports:
+      - "5432:5432"
+    restart: always
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    restart: always
+
+volumes:
+  postgres_data:
