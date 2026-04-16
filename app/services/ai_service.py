@@ -1,8 +1,6 @@
 import logging
 import json
 import os
-import requests
-import tempfile
 import redis.asyncio as redis
 from http import HTTPStatus
 from celery import shared_task
@@ -570,37 +568,6 @@ async def approve_storyboard_and_generate_video(main_task_id: int) -> dict:
         check_video_segments_and_stitch.delay(main_task_id)
         
         return {"status": "processing", "main_task_id": main_task_id}
-
-async def submit_video_gen_task(user_idea: str) -> dict:
-    """
-    提交异步视频生成任务：
-    1. 预处理脚本（扩写）
-    2. 存入数据库
-    3. 启动 Celery 任务
-    """
-    # 1. 扩写脚本
-    expanded_prompt = await expand_video_script(user_idea)
-    
-    # 2. 创建数据库记录
-    async with AsyncSessionLocal() as db:
-        new_task = GenerationTask(
-            task_type="video_gen",
-            status="pending",
-            prompt=expanded_prompt
-        )
-        db.add(new_task)
-        await db.commit()
-        await db.refresh(new_task)
-        
-        # 3. 启动 Celery 任务
-        # 这里使用 .delay() 将任务推送到队列（Demo 环境下会立即在当前线程执行）
-        generate_video_task.delay(new_task.id)
-        
-        return {
-            "id": new_task.id,
-            "status": new_task.status,
-            "expanded_prompt": expanded_prompt
-        }
 
 async def get_task_status_async(task_id: int) -> dict:
     """

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { aiGenerationService, TaskStatusResponse } from '../services/api';
-import { Loader2, Film, RefreshCw, AlertCircle, PlayCircle, Download, BookOpen, Clock, Layout, Video } from 'lucide-react';
+import { Loader2, Film, AlertCircle, PlayCircle, Download, BookOpen, Clock, Layout, Video } from 'lucide-react';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
@@ -11,10 +11,8 @@ function cn(...inputs: ClassValue[]) {
 const VideoGenerator: React.FC = () => {
   const [prompt, setPrompt] = useState('');
   const [expandedPrompt, setExpandedPrompt] = useState('');
-  const [workflow, setWorkflow] = useState<'simple' | 'advanced'>('advanced');
   
   // 状态管理
-  const [isExpanding, setIsExpanding] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   
@@ -40,16 +38,10 @@ const VideoGenerator: React.FC = () => {
     setExpandedPrompt('');
     
     try {
-      const res = workflow === 'simple' 
-        ? await aiGenerationService.generateVideo({ prompt })
-        : await aiGenerationService.generateStoryboard({ prompt });
+      const res = await aiGenerationService.generateStoryboard({ prompt });
         
       if (res.success && res.data) {
-        if (workflow === 'simple') {
-          setExpandedPrompt(res.data.expanded_prompt || '');
-        } else {
-          setExpandedPrompt(res.data.expanded_script || '');
-        }
+        setExpandedPrompt(res.data.expanded_script || '');
         setCurrentTaskId(res.data.id);
       }
     } catch (err: any) {
@@ -145,33 +137,12 @@ const VideoGenerator: React.FC = () => {
       <div className="space-y-10 pb-20">
         {/* 1. 输入区 (Chat Box Style) */}
         <div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm hover:shadow-md transition-all">
-          <div className="flex items-center space-x-3 mb-6">
-            <button
-              onClick={() => setWorkflow('advanced')}
-              className={cn(
-                "px-5 py-2.5 rounded-2xl text-sm font-bold transition-all",
-                workflow === 'advanced' ? "bg-primary text-white shadow-xl scale-105" : "bg-gray-50 text-gray-400 hover:bg-gray-100"
-              )}
-            >
-              分镜工作流 (推荐)
-            </button>
-            <button
-              onClick={() => setWorkflow('simple')}
-              className={cn(
-                "px-5 py-2.5 rounded-2xl text-sm font-bold transition-all",
-                workflow === 'simple' ? "bg-primary text-white shadow-xl scale-105" : "bg-gray-50 text-gray-400 hover:bg-gray-100"
-              )}
-            >
-              极速 T2V
-            </button>
-          </div>
-          
           <div className="relative group">
             <textarea
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
               disabled={isGenerating}
-              placeholder={workflow === 'advanced' ? "输入您的营销创意，我们将为您创作分镜脚本..." : "描述您想生成的视频画面..."}
+              placeholder="输入您的营销创意，我们将为您创作分镜脚本..."
               className="w-full p-6 bg-gray-50 border-none rounded-3xl focus:ring-2 focus:ring-primary/10 transition-all disabled:opacity-50 min-h-[160px] resize-none text-gray-800 placeholder:text-gray-400 text-lg leading-relaxed shadow-inner"
             />
             <div className="absolute bottom-5 right-5 flex space-x-3">
@@ -191,7 +162,7 @@ const VideoGenerator: React.FC = () => {
                 ) : (
                   <>
                     <PlayCircle className="w-6 h-6 mr-2" />
-                    {workflow === 'advanced' ? '开始创作' : '一键生成'}
+                    开始创作
                   </>
                 )}
               </button>
