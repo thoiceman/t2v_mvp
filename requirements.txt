@@ -20,6 +20,10 @@ langchain>=1.2.0
 langchain-openai>=1.1.0
 dashscope>=1.19.0
 
+# Video Processing
+moviepy==1.0.3
+requests
+
 # Testing & QA
 pytest>=8.2.0
 pytest-asyncio>=0.23.6

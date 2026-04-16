@@ -6,7 +6,7 @@ from typing import List
 class Settings(BaseSettings):
     # App
     APP_NAME: str = "T2V MVP"
-    DEBUG: bool = False
+    DEBUG: bool = True # 默认为 True 以便本地直接使用 SQLite 运行
     VERSION: str = "1.0.0"
     ENVIRONMENT: str = "production"
 
@@ -34,6 +34,7 @@ class Settings(BaseSettings):
     QWEN_BASE_URL: str = "https://dashscope.aliyuncs.com/compatible-mode/v1"
     WANX_API_KEY: str = ""
     WANX_VIDEO_MODEL: str = "wan2.2-t2v-turbo"
+    STORYBOARD_SHOT_COUNT: int = 1  # 默认生成 6 个分镜
 
     model_config = SettingsConfigDict(env_file=".env", case_sensitive=True, extra="ignore")
 

@@ -4,6 +4,7 @@ from app.config import get_settings
 from app.logging import setup_logging
 from app.exceptions import global_exception_handler
 from app.routers import health, ai_generation
+from app.celery_app import celery_app # 确保 Celery App 在 FastAPI 进程中初始化
 
 settings = get_settings()
 

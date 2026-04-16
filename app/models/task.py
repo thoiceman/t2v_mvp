@@ -6,7 +6,8 @@ class GenerationTask(Base):
     __tablename__ = "generation_tasks"
 
     id = Column(Integer, primary_key=True, index=True)
-    task_type = Column(String, index=True) # "story", "video_prompt", "image", "video_gen"
+    parent_id = Column(Integer, index=True, nullable=True) # 用于关联子任务 (如分镜下的关键帧生成)
+    task_type = Column(String, index=True) # "storyboard", "keyframe", "video_segment", "video_gen"
     status = Column(String, default="pending") # "pending", "processing", "completed", "failed"
     prompt = Column(String)
     result = Column(String, nullable=True)
