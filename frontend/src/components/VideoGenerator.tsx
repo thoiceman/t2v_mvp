@@ -340,18 +340,19 @@ const VideoGenerator: React.FC = () => {
         {/* 4. 正在进行的任务状态 (Active Tasks / Progress) */}
         {(isGenerating || (taskStatus && taskStatus.status !== 'completed' && taskStatus.status !== 'failed')) && (
           <div className="bg-gray-50/30 p-10 rounded-[2.5rem] border-2 border-dashed border-gray-100 mt-16 animate-in fade-in duration-1000">
-            <div className="max-w-2xl mx-auto">
-              {/* T2I 关键帧生成阶段 */}
-              {taskStatus?.task_type === 'storyboard' && (taskStatus.status === 'awaiting_review' || taskStatus.status === 'processing') && (
+            <div className="max-w-2xl mx-auto space-y-12">
+              {/* T2I 关键帧生成阶段 或 视频渲染阶段 (均展示关键帧) */}
+              {taskStatus?.task_type === 'storyboard' && 
+               ['processing', 'awaiting_review', 'generating_video'].includes(taskStatus.status) && (
                 <div className="space-y-10">
                   <div className="flex justify-between items-center">
                     <div className="space-y-1">
                       <h4 className="font-black text-xl text-gray-800 flex items-center">
-                        {!allKeyframesDone && <Loader2 className="w-5 h-5 mr-3 animate-spin text-primary" />}
-                        {allKeyframesDone ? '关键帧生成已完成' : '关键帧生成进度'}
+                        {taskStatus.status !== 'awaiting_review' && <Loader2 className="w-5 h-5 mr-3 animate-spin text-primary" />}
+                        {taskStatus.status === 'generating_video' ? '视频渲染进行中' : (allKeyframesDone ? '关键帧生成已完成' : '关键帧生成进度')}
                       </h4>
                       <p className="text-xs text-gray-400 font-bold ml-8 uppercase tracking-widest">
-                        {allKeyframesDone ? '画面帧已就绪，请审核' : '正在渲染电影级画面帧'}
+                        {taskStatus.status === 'generating_video' ? '正在基于关键帧合成视频' : (allKeyframesDone ? '画面帧已就绪，请审核' : '正在渲染电影级画面帧')}
                       </p>
                     </div>
                     {taskStatus.status === 'awaiting_review' && (
@@ -389,9 +390,9 @@ const VideoGenerator: React.FC = () => {
                 </div>
               )}
 
-              {/* I2V 视频渲染阶段 */}
+              {/* I2V 视频渲染阶段 (展示进度条和文案) */}
               {taskStatus?.status === 'generating_video' && (
-                <div className="space-y-8 text-center">
+                <div className="space-y-8 text-center pt-8 border-t border-gray-100">
                   <div className="relative w-24 h-24 mx-auto">
                     <div className="absolute inset-0 border-4 border-primary/5 rounded-full"></div>
                     <div className="absolute inset-0 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>

@@ -360,16 +360,17 @@ def generate_image_task(self, db_task_id: int, dashscope_task_id: str = None):
         
         if not dashscope_task_id:
             try:
-                # 调用可灵 Kling V3 图像生成 API
-                # 使用显式的 input 和 parameters 结构，避免 SDK 自动映射错误
+                # 修复 "got multiple values for keyword argument 'input'" 报错
+                # 统一使用 input 字典来传递 prompt，不再同时使用位置参数和 input 参数
                 rsp = ImageSynthesis.async_call(
                     model="kling/kling-v3-image-generation",
                     input={
                         "prompt": db_task.prompt.strip()
                     },
                     parameters={
-                        "size": '720*1280' if "9:16" in db_task.prompt else '1280*720',
-                        "n": 1
+                        "n": 1,
+                        "aspect_ratio": "9:16" if "9:16" in db_task.prompt else "16:9",
+                        "resolution": "1k"
                     }
                 )
                 if rsp.status_code != HTTPStatus.OK:
