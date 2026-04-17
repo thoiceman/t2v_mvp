@@ -8,7 +8,7 @@ T2V MVP 是一个基于前后端分离架构和异步任务队列的T2V最小实
 
 ### 后端 (Backend)
 * **核心框架**: FastAPI (Python 3.10)
-* **数据库**: PostgreSQL (生产) / SQLite (本地开发), 基于 SQLAlchemy 的异步 ORM (Asyncpg)
+* **数据库**: PostgreSQL (生产) / SQLite (本地开发), 基于 SQLAlchemy 的异步 ORM (Asyncpg)。本地开发默认使用 `test.db`。可以通过 `.env` 文件配置 `DATABASE_URL` 来指定其他数据库文件。
 * **异步任务队列**: Celery, 结合 Redis 作为 Broker 和 Backend (在轻量级开发中支持回退到本地 SQLite)
 * **AI 引擎对接**: LangChain 框架, 阿里云 DashScope API
   * *文本模型*: Qwen-max 用于剧本专业扩写
@@ -18,7 +18,7 @@ T2V MVP 是一个基于前后端分离架构和异步任务队列的T2V最小实
 * **核心框架**: React 19 + Vite + TypeScript
 * **状态管理**: Zustand (集成 LocalStorage 持久化存储生成历史)
 * **UI 样式**: Tailwind CSS 4 + Lucide React 图标库
-* **网络请求**: Axios, 内置智能轮询机制实时查询后端异步任务的生成状态
+* **网络请求**: Axios, 内置智能轮询机制实时查询后端异步任务的生成状态，以实现“不间断”的任务状态更新。
 
 ### 部署 (Infrastructure)
 * **容器化**: Docker, Docker Compose
@@ -106,4 +106,3 @@ npm run dev
 ├── docker-compose.yml      # 全栈容器编排配置文件
 ├── environment.yml         # Conda 环境依赖描述
 └── requirements.txt        # Python 核心依赖清单
-```
